@@ -65,6 +65,11 @@ class TestAiProvider(TransactionCase):
         self._create('openai')
         self._create('openai', company_id=self.other_company.id)
 
+    def test_deepseek_can_be_the_default_provider(self):
+        self._enable(self._create('deepseek'), default=True)
+        config = self.Provider.with_user(self.supplier).get_runtime_config()
+        self.assertEqual(config['provider'], 'deepseek')
+
     def test_single_default_per_company(self):
         self._enable(self._create('anthropic'), default=True)
         second = self._enable(self._create('openai'))

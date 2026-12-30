@@ -19,7 +19,8 @@ class AiProvider(models.Model):
         default=lambda self: self.env.company,
     )
     provider = fields.Selection(
-        [('anthropic', 'Anthropic (Claude)'), ('openai', 'OpenAI'), ('google', 'Google (Gemini)')],
+        [('anthropic', 'Anthropic (Claude)'), ('openai', 'OpenAI'), ('google', 'Google (Gemini)'),
+         ('deepseek', 'DeepSeek')],
         string='Proveedor', required=True,
     )
     model_name = fields.Char(string='Modelo')

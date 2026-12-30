@@ -86,6 +86,16 @@ class TestAiProvider(TransactionCase):
         self._enable(rec)
         self.assertTrue(rec.active)
 
+    def test_cannot_enable_without_model(self):
+        rec = self._create(model_name=False)
+        rec.write({'last_test_ok': True})
+        with self.assertRaises(ValidationError):
+            rec.write({'active': True})
+        rec.write({'model_name': 'model-x', 'active': True})
+        self.assertTrue(rec.active)
+        with self.assertRaises(ValidationError):
+            rec.write({'model_name': False})
+
     def test_disabling_clears_default(self):
         rec = self._enable(self._create(), default=True)
         rec.write({'active': False})
@@ -117,9 +127,10 @@ class TestAiProvider(TransactionCase):
         self._enable(self._create('openai', model_name='gpt-x'), default=True)
         if self.other_company:
             self._enable(self._create('google', company_id=self.other_company.id), default=True)
+        default = self.Provider.search([('provider', '=', 'openai'), ('company_id', '=', self.company.id)])
         config = self.Provider.with_user(self.supplier).get_runtime_config()
         self.assertEqual(config, {
-            'provider': 'openai', 'model_name': 'gpt-x', 'key_ciphertext': CIPHERTEXT,
+            'id': default.id, 'provider': 'openai', 'model_name': 'gpt-x', 'key_ciphertext': CIPHERTEXT,
         })
 
     def test_runtime_config_ignores_inactive_default(self):

@@ -49,12 +49,14 @@ class AiProvider(models.Model):
             if count > 1:
                 raise ValidationError(_('Solo un proveedor de IA puede ser el predeterminado por compañía.'))
 
-    @api.constrains('active', 'last_test_ok')
+    @api.constrains('active', 'last_test_ok', 'model_name')
     def _check_enabled_requires_test(self):
         for rec in self:
             if rec.active and not rec.last_test_ok:
                 raise ValidationError(
                     _('Prueba la conexión con éxito antes de activar el proveedor de IA.'))
+            if rec.active and not rec.model_name:
+                raise ValidationError(_('Elige un modelo antes de activar el proveedor de IA.'))
 
     def write(self, vals):
         # A disabled provider cannot stay as the company default.
@@ -70,7 +72,8 @@ class AiProvider(models.Model):
     def get_runtime_config(self):
         """Default enabled provider of the current company, readable by any portal user.
 
-        Returns only ``provider``, ``model_name`` and ``key_ciphertext`` (never plaintext), or False.
+        Returns only ``id``, ``provider``, ``model_name`` and ``key_ciphertext`` (never plaintext), or
+        False. The id is not secret: the portal needs it for ``register_usage``.
         """
         rec = self.sudo().search([
             ('company_id', '=', self.env.company.id),
@@ -80,6 +83,7 @@ class AiProvider(models.Model):
         if not rec:
             return False
         return {
+            'id': rec.id,
             'provider': rec.provider,
             'model_name': rec.model_name or False,
             'key_ciphertext': rec.key_ciphertext or False,

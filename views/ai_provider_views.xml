@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Admin views for AI providers. Keys are entered and tested only from the ConceptStore portal. -->
+    <record id="ai_provider_view_tree" model="ir.ui.view">
+        <field name="name">method_minori.ai_provider.tree</field>
+        <field name="model">method_minori.ai_provider</field>
+        <field name="arch" type="xml">
+            <tree string="Proveedores de IA" decoration-muted="not active">
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="provider"/>
+                <field name="model_name"/>
+                <field name="key_last4" string="Clave (••••)"/>
+                <field name="active" widget="boolean_toggle" readonly="1"/>
+                <field name="is_default"/>
+                <field name="last_test_ok"/>
+                <field name="last_test_at"/>
+                <field name="usage_month"/>
+                <field name="usage_count"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="ai_provider_view_form" model="ir.ui.view">
+        <field name="name">method_minori.ai_provider.form</field>
+        <field name="model">method_minori.ai_provider</field>
+        <field name="arch" type="xml">
+            <form string="Proveedor de IA" create="false">
+                <sheet>
+                    <widget name="web_ribbon" title="Inactivo" bg_color="bg-danger"
+                            attrs="{'invisible': [('active', '=', True)]}"/>
+                    <group>
+                        <group>
+                            <field name="provider" readonly="1"/>
+                            <field name="model_name"/>
+                            <field name="key_last4" readonly="1" string="Clave (últimos 4)"/>
+                            <field name="key_ciphertext" invisible="1"/>
+                            <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="active" attrs="{'readonly': [('last_test_ok', '=', False)]}"/>
+                            <field name="is_default" attrs="{'readonly': [('active', '=', False)]}"/>
+                            <field name="last_test_ok" readonly="1"/>
+                            <field name="last_test_at" readonly="1"/>
+                            <field name="last_test_message" readonly="1"/>
+                            <field name="usage_month" readonly="1"/>
+                            <field name="usage_count" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ai_provider_action" model="ir.actions.act_window">
+        <field name="name">Proveedores de IA</field>
+        <field name="res_model">method_minori.ai_provider</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Sin proveedores de IA</p>
+            <p>Agrega y prueba los proveedores desde Configuración en el portal ConceptStore.</p>
+        </field>
+    </record>
+
+    <menuitem id="ai_provider_menu" name="Proveedores de IA" parent="method_minori.marcas"
+              action="ai_provider_action" sequence="90"
+              groups="base.group_system,sales_team.group_sale_manager,purchase.group_purchase_manager,method_minori.group_proveedores_marcas"/>
+</odoo>

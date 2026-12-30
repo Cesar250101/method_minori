@@ -44,6 +44,8 @@
         'wizard/wizard_comision_marcas.xml',
         'report/pos_order_report_view.xml',
         'views/sales_dashboard_views.xml',
+        'security/ai_provider_rules.xml',
+        'views/ai_provider_views.xml',
     ],
     'assets': {
         'web.assets_backend': [

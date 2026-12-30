@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- AI providers are company-wide configuration (spec 001, FR-018). -->
+    <record id="ai_provider_company_rule" model="ir.rule">
+        <field name="name">Proveedores de IA: compañías permitidas</field>
+        <field name="model_id" ref="model_method_minori_ai_provider"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

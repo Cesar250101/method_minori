@@ -7,3 +7,4 @@ from . import wizard_comision_marcas
 from . import comision_marca
 from . import sales_dashboard
 from . import product_template
+from . import ai_provider
